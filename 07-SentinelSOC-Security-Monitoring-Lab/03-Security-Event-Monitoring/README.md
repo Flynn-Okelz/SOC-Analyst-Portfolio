@@ -9,7 +9,7 @@ The objective was to monitor endpoint activity, detect relevant security events,
 
 ## Monitoring Environment
 
-| Component | Configuration |
+| **Component** | **Configuration** |
 |---|---|
 | Endpoint | Dell Latitude E5470 |
 | Operating System | Windows 11 Pro |
@@ -23,7 +23,7 @@ The objective was to monitor endpoint activity, detect relevant security events,
 
 The following Windows security activities were monitored and tested:
 
-| Monitoring Area | Event ID | Wazuh Detection |
+| **Monitoring Area** | **Event ID** | **Wazuh Detection** |
 |---|---:|---|
 | Successful logon | 4624 | Rule 60118 |
 | Failed logon | 4625 | Rule 60122 |
@@ -39,15 +39,18 @@ The following Windows security activities were monitored and tested:
 
 A custom Wazuh rule was developed to enhance Windows service installation monitoring.
 
-| Property | Configuration |
+| **Property** | **Configuration** |
 |---|---|
 | Rule ID | 100002 |
 | Description | SentinelSOC: New Windows service installed |
 | Severity | Level 10 |
 | Parent Rule | 61138 |
 | Detection Event | Windows Event ID 7045 |
+| Rule File | `local_rules.xml` |
 
-The custom rule was implemented in `local_rules.xml` and builds upon Wazuh's existing service installation detection.
+The custom rule builds upon Wazuh's existing service installation detection using built-in Rule 61138.
+
+It increases the alert severity from Level 5 to Level 10, allowing service installation events to receive greater attention during SOC monitoring.
 
 **Validation result:** A controlled Windows service installation generated Event ID 7045. Wazuh detected the event through built-in Rule 61138 and subsequently generated a custom Level 10 alert through Rule 100002.
 
