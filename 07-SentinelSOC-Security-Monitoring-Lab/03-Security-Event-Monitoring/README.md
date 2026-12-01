@@ -1,13 +1,13 @@
 
 # Phase 3 – Security Event Monitoring
 
-## 1. Overview
+## Overview
 
-This phase focuses on configuring and validating security event monitoring on a Windows endpoint using Wazuh Cloud.
+This phase focused on establishing and validating Windows security event monitoring using Wazuh Cloud.
 
-The objective was to collect Windows security events, monitor relevant system activity, detect potentially suspicious behaviour, and develop a custom detection rule to extend Wazuh's built-in monitoring capabilities.
+The objective was to monitor endpoint activity, detect relevant security events, and extend existing detection capabilities through custom Wazuh rules.
 
-## 2. Monitoring Environment
+## Monitoring Environment
 
 | Component | Configuration |
 |---|---|
@@ -16,78 +16,30 @@ The objective was to collect Windows security events, monitor relevant system ac
 | SIEM Platform | Wazuh Cloud |
 | Wazuh Agent | 4.14.10 |
 | Agent Name | DELL-E5470-SentinelSOC |
-| Monitoring Channels | Security, System, Application |
-| Additional Channel | Microsoft-Windows-PowerShell/Operational |
+| Event Channels | Security, System, Application |
+| Additional Channel | PowerShell Operational |
 
-## 3. Security Event Monitoring
+## Monitoring and Detection Activities
 
-The following monitoring activities were configured and tested:
+The following Windows security activities were monitored and tested:
 
-| Monitoring Area | Windows Event ID | Description |
-|---|---|---|
-| Successful logon | 4624 | Successful account authentication |
-| Failed logon | 4625 | Failed account authentication |
-| User account modification | 4738 | User account changed |
-| Group membership addition | 4732 | Member added to a local security group |
-| Group membership removal | 4733 | Member removed from a local security group |
-| Service configuration change | 7040 | Windows service startup configuration changed |
-| Service installation | 7045 | New Windows service installed |
-| Process creation | 4688 | New process created |
-| PowerShell script block | 4104 | PowerShell script block logged |
+| Monitoring Area | Event ID | Wazuh Detection |
+|---|---:|---|
+| Successful logon | 4624 | Rule 60118 |
+| Failed logon | 4625 | Rule 60122 |
+| User account modification | 4738 | Rule 60110 |
+| Group membership addition | 4732 | Locally verified |
+| Group membership removal | 4733 | Rule 60192 |
+| Service configuration change | 7040 | Rule 61104 |
+| Service installation | 7045 | Rule 61138 |
+| Process creation | 4688 | Rule 67027 |
+| PowerShell script block | 4104 | Rule 91843 |
 
-## 4. Detection and Validation Scenarios
+## Custom Detection Engineering
 
-### 4.1 Authentication Monitoring
+A custom Wazuh rule was developed to enhance Windows service installation monitoring.
 
-Controlled successful and unsuccessful interactive logon attempts were generated on the Windows endpoint.
-
-Wazuh detected:
-- Successful logons using Rule 60118.
-- Failed logons using Rule 60122.
-
-Three controlled failed-login attempts generated three corresponding alerts.
-
-### 4.2 User Account Activity
-
-User account modification activity was monitored using Windows Event ID 4738.
-
-Local group membership changes were also tested:
-- Event ID 4732 – Member added to a security-enabled local group.
-- Event ID 4733 – Member removed from a security-enabled local group.
-
-Wazuh detected the group membership change using Rule 60192.
-
-A temporary test account was created, added to Event Log Readers, removed from the group, and subsequently deleted.
-
-### 4.3 Windows Service Monitoring
-
-Existing service configuration changes were monitored through Event ID 7040.
-
-New service installations were monitored through Event ID 7045.
-
-Wazuh's built-in Rule 61138 detected the controlled installation of a temporary Windows service.
-
-### 4.4 Process Creation Monitoring
-
-Windows Process Creation auditing was enabled through the local audit policy.
-
-Event ID 4688 was generated and successfully detected by Wazuh using Rule 67027.
-
-### 4.5 PowerShell Monitoring
-
-PowerShell Script Block Logging was enabled through the Windows registry policy.
-
-The Microsoft-Windows-PowerShell/Operational channel was added to the Wazuh agent configuration.
-
-Event ID 4104 was successfully collected and detected by Wazuh using Rule 91843 during configuration testing.
-
-## 5. Custom Detection Engineering
-
-A custom Wazuh detection rule was developed in `local_rules.xml` to enhance Windows service installation monitoring.
-
-**Custom rule details:**
-
-| Property | Value |
+| Property | Configuration |
 |---|---|
 | Rule ID | 100002 |
 | Description | SentinelSOC: New Windows service installed |
@@ -95,55 +47,40 @@ A custom Wazuh detection rule was developed in `local_rules.xml` to enhance Wind
 | Parent Rule | 61138 |
 | Detection Event | Windows Event ID 7045 |
 
-The custom rule uses Wazuh's built-in service installation rule as its parent.
+The custom rule was implemented in `local_rules.xml` and builds upon Wazuh's existing service installation detection.
 
-This demonstrates how existing SIEM detection capabilities can be extended with organisation-specific detection logic.
+**Validation result:** A controlled Windows service installation generated Event ID 7045. Wazuh detected the event through built-in Rule 61138 and subsequently generated a custom Level 10 alert through Rule 100002.
 
-### Validation
+The expanded alert confirmed the service details and associated endpoint information. The temporary test service was removed after validation.
 
-A controlled Windows service installation generated Event ID 7045.
+## Key Outcomes
 
-Wazuh first detected the event using built-in Rule 61138 and subsequently generated an alert using custom Rule 100002.
+- Established Windows endpoint security event monitoring.
+- Demonstrated successful and failed authentication detection.
+- Monitored user account and local group membership changes.
+- Validated Windows service configuration and installation detection.
+- Enabled and validated process creation auditing.
+- Integrated PowerShell Script Block Logging with Wazuh.
+- Developed and successfully tested a custom Wazuh detection rule.
 
-The expanded alert confirmed the service name, executable path, service type, startup type, endpoint and event details.
+## Limitations
 
-The temporary service was removed after testing.
+- Monitoring was conducted on a single Windows endpoint.
+- Controlled scenarios demonstrate detection functionality but do not establish effectiveness against every real-world attack.
+- Individual failed-login alerts do not independently establish brute-force activity.
+- The endpoint runs Windows 11 22H2, which is out of support.
+- Wazuh Cloud was deployed using a time-limited trial.
 
-## 6. Key Findings
+## Evidence
 
-- Windows authentication events were successfully monitored.
-- User account and local group membership changes generated detectable events.
-- Windows service configuration changes and installations were monitored.
-- Process creation auditing was successfully configured.
-- PowerShell script block monitoring was integrated with Wazuh.
-- A custom Level 10 detection rule was developed and validated.
-- Controlled testing demonstrated the complete event collection and alert generation workflow.
+Supporting screenshots and validation evidence are maintained in the `evidence/` directory.
 
-## 7. Limitations and Considerations
+Evidence covers authentication monitoring, account activity, service changes, process creation, PowerShell monitoring, and custom service installation detection.
 
-- The monitoring environment uses a single Windows endpoint.
-- Controlled tests demonstrate detection behaviour but do not establish detection effectiveness against every real-world attack technique.
-- Individual failed-login alerts do not, by themselves, establish a brute-force attack.
-- Windows 11 22H2 on this endpoint has reached end of support; this limitation is documented as part of the lab environment.
-- Wazuh Cloud is being used under a time-limited trial.
-
-## 8. Evidence
-
-Screenshots and supporting evidence are maintained in the `evidence/` directory.
-
-Evidence includes:
-- Authentication monitoring alerts.
-- User account and group membership changes.
-- Windows service configuration and installation events.
-- Process creation detection.
-- PowerShell monitoring.
-- Custom service installation detection and investigation.
-
-## 9. Phase Outcome
+## Phase Outcome
 
 Phase 3 established a functional Windows security event monitoring environment using Wazuh Cloud.
 
-The endpoint successfully generated and forwarded security events, Wazuh detected relevant activity through built-in rules, and a custom detection rule was implemented and validated.
+The endpoint successfully generated and forwarded security events, built-in Wazuh rules detected relevant activity, and a custom detection rule was implemented and validated.
 
-The project is now ready for the next phase: Alert Triage and Investigation.
-
+**Next Phase:** Alert Triage and Investigation.
