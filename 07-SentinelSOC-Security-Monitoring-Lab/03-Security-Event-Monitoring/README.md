@@ -28,10 +28,10 @@ The following Windows security activities were monitored and tested:
 | Successful logon | 4624 | Rule 60118 |
 | Failed logon | 4625 | Rule 60122 |
 | User account modification | 4738 | Rule 60110 |
-| Group membership addition | 4732 | Locally verified |
+| Group membership addition | 4732 | Rule 60192 |
 | Group membership removal | 4733 | Rule 60192 |
 | Service configuration change | 7040 | Rule 61104 |
-| Service installation | 7045 | Rule 61138 |
+| Service installation | 7045 | Rules 61138 (built-in), 100002 (custom) |
 | Process creation | 4688 | Rule 67027 |
 | PowerShell script block | 4104 | Rule 91843 |
 
