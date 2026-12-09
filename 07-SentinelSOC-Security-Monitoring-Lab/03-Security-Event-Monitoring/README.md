@@ -33,7 +33,7 @@ The following Windows security activities were monitored and tested:
 | Service configuration change | 7040 | Rule 61104 |
 | Service installation | 7045 | Rules 61138 (built-in), 100002 (custom) |
 | Process creation | 4688 | Rule 67027 |
-| PowerShell script block | 4104 | Rule 91843 |
+| PowerShell script block (registry modification activity) | 4104 | Rule 91843 |
 
 ## Custom Detection Engineering
 
@@ -72,7 +72,7 @@ The expanded alert confirmed the service details and associated endpoint informa
 - Controlled scenarios demonstrate detection functionality but do not establish effectiveness against every real-world attack.
 - Individual failed-login alerts do not independently establish brute-force activity.
 - The endpoint runs Windows 11 22H2, which is out of support.
-- Wazuh Cloud was deployed using a time-limited trial.
+- Wazuh Cloud was deployed using a time-limited trial, which was cancelled after the monitoring and validation activities were completed. Live cloud monitoring is no longer available.
 
 ## Evidence
 
@@ -84,6 +84,6 @@ Evidence covers authentication monitoring, account activity, service changes, pr
 
 Phase 3 established a functional Windows security event monitoring environment using Wazuh Cloud.
 
-The endpoint successfully generated and forwarded security events, built-in Wazuh rules detected relevant activity, and a custom detection rule was implemented and validated.
+Controlled endpoint activity generated security events that were successfully forwarded to Wazuh. Built-in detection rules identified relevant security activity, while a custom detection rule was implemented and successfully validated through a controlled service installation scenario.
 
 **Next Phase:** Alert Triage and Investigation.
